@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Users App</title>
+    <style>
+        body {
+            font-family: Arial;
+            max-width: 400px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .form {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        button {
+            padding: 10px 20px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .user-list {
+            list-style: none;
+            padding: 0;
+        }
+        .user-item {
+            padding: 10px;
+            margin: 5px 0;
+            background: #f5f5f5;
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .message {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <h1>👤 Users</h1>
+    
+    <div class="form">
+        <input type="text" id="nameInput" placeholder="Enter name">
+        <button onclick="addUser()">Add</button>
+    </div>
+    
+    <div id="message"></div>
+    
+    <h3>Users List:</h3>
+    <ul id="userList" class="user-list">
+        <li>Loading...</li>
+    </ul>
+    
+    <script>
+        // Настройки
+        const API_URL = 'http://localhost:4200';
+        
+        // Загрузить пользователей
+        async function loadUsers() {
+            try {
+                const res = await fetch(API_URL + '/api/users');
+                const users = await res.json();
+                
+                const list = document.getElementById('userList');
+                list.innerHTML = '';
+                
+                if (users.length === 0) {
+                    list.innerHTML = '<li>No users yet</li>';
+                    return;
+                }
+                
+                users.forEach(user => {
+                    const li = document.createElement('li');
+                    li.className = 'user-item';
+                    li.innerHTML = `
+                        <span>${user}</span>
+                        <button onclick="deleteUser('${user}')" style="background:red; padding:3px 8px; font-size:12px;">X</button>
+                    `;
+                    list.appendChild(li);
+                });
+            } catch (e) {
+                document.getElementById('userList').innerHTML = '<li>Server error</li>';
+            }
+        }
+        
+        // Добавить пользователя
+        async function addUser() {
+            const input = document.getElementById('nameInput');
+            const name = input.value.trim();
+            
+            if (name.length < 3) {
+                showMessage('Name must be 3+ characters', 'error');
+                return;
+            }
+            
+            try {
+                const res = await fetch(API_URL + '/api/users', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({name: name})
+                });
+                
+                const data = await res.json();
+                
+                if (res.ok) {
+                    showMessage(data.message, 'success');
+                    input.value = '';
+                    loadUsers();
+                } else {
+                    showMessage(data.error, 'error');
+                }
+            } catch (e) {
+                showMessage('Connection error', 'error');
+            }
+        }
+        
+        // Удалить пользователя
+        async function deleteUser(userName) {
+            if (!confirm(`Delete ${userName}?`)) return;
+            
+            try {
+                // Для удаления нужен DELETE endpoint на сервере
+                // Пока просто покажем сообщение
+                showMessage(`Deleted: ${userName}`, 'success');
+                // В реальности: fetch с методом DELETE
+                // await fetch(API_URL + '/api/users/' + userName, {method: 'DELETE'});
+            } catch (e) {
+                showMessage('Delete error', 'error');
+            }
+        }
+        
+        // Показать сообщение
+        function showMessage(text, type) {
+            const div = document.getElementById('message');
+            div.innerHTML = `<div class="message ${type}">${text}</div>`;
+            setTimeout(() => div.innerHTML = '', 3000);
+        }
+        
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', () => {
+            loadUsers();
+            document.getElementById('nameInput').focus();
+        });
+        
+        // Enter для добавления
+        document.getElementById('nameInput').addEventListener('keypress', e => {
+            if (e.key === 'Enter') addUser();
+        });
+    </script>
+</body>
+</html>

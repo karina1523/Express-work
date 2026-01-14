@@ -1,0 +1,17 @@
+{
+  "name": "users-management",
+  "version": "1.0.0",
+  "description": "Simple users management system",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "start": "nodemon index.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}
